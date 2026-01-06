@@ -19,7 +19,7 @@ import requests
 import json
 import base64
 import gspread
-from oauth2client.service_account import ServiceAccountCredentials
+from google.oauth2.service_account import Credentials
 # --------------------------------
 import dash
 from dash import dcc, html, Input, Output, State, dash_table
@@ -54,11 +54,11 @@ encoded_key = os.getenv("GOOGLE_CREDENTIALS")
 
 if encoded_key:
     json_key = json.loads(base64.b64decode(encoded_key).decode("utf-8"))
-    creds = ServiceAccountCredentials.from_json_keyfile_dict(json_key, scope)
+    creds = Credentials.from_service_account_info(json_key, scopes=scope)
 else:
     creds_path = r"C:\Users\CxLos\OneDrive\Documents\BMHC\Data\bmhc-timesheet-4808d1347240.json"
     if os.path.exists(creds_path):
-        creds = ServiceAccountCredentials.from_json_keyfile_name(creds_path, scope)
+        creds = Credentials.from_service_account_file(creds_path, scopes=scope)
     else:
         raise FileNotFoundError("Service account JSON file not found and GOOGLE_CREDENTIALS is not set.")
 
@@ -540,13 +540,13 @@ df['Tags'] = (
             .str.strip()
             .replace({
                 "" : "N/A",
-                # "" : "",
+                "Research, writing, and editing": "Research writing & editing"
             })
     )
 
 tag_unique = [
 "N/A",
-'Tabling Event', 'AmeriCorps Duties, Handout', 'Presentation', 'Training', 'Movement Is Medicine', 'Timesheet / Impact Reporting', 'Handout', 'Care Network, Handout, Tabling Event', 'Tabling Event, Handout', 'Data Archiving, Documentation', 'Meeting, Movement Is Medicine', 'Meeting', 'Materials Review', '', 'Impromptu Discussion', 'AmeriCorps Duties', 'Documentation, Event Planning, Handout, Movement Is Medicine, Presentation, Research, writing, and editing, Sustainability Binder', 'PSH Work', 'Movement Is Medicine, Tabling Event', 'Newsletter / Announcements', 'HealthyCuts', 'Graphic and/or Creatives Design', 'Event Planning, Meeting, Movement Is Medicine, Phone Call', 'Phone Call', 'Event Planning, Meeting, Movement Is Medicine', 'Continuation, PSH Work', 'Social Media and/or Youtube', 'Board Support', 'Movement Is Medicine, Phone Call, Meeting', 'Documentation', 'Care Network', 'Event Planning', 'Movement Is Medicine, Data Archiving, Email, Documentation', 'Social Media and/or Youtube, Videography, Graphic and/or Creatives Design', 'Movement Is Medicine, Meeting', 'Graphic and/or Creatives Design, Social Media and/or Youtube, Videography', 'Documentation, HealthyCuts, Recent Change', 'Meeting, Event Planning, Phone Call', 'Polls/Surveys, Tabling Event', 'Meeting, Movement Is Medicine, Phone Call', 'Brand Messaging Strategy, Newsletter / Announcements'
+'Tabling Event', 'AmeriCorps Duties, Handout', 'Presentation', 'Training', 'Movement Is Medicine', 'Timesheet / Impact Reporting', 'Handout', 'Care Network, Handout, Tabling Event', 'Tabling Event, Handout', 'Data Archiving, Documentation', 'Meeting, Movement Is Medicine', 'Meeting', 'Materials Review', '', 'Impromptu Discussion', 'AmeriCorps Duties', 'Documentation, Event Planning, Handout, Movement Is Medicine, Presentation, Research; writing; and editing, Sustainability Binder', 'PSH Work', 'Movement Is Medicine, Tabling Event', 'Newsletter / Announcements', 'HealthyCuts', 'Graphic and/or Creatives Design', 'Event Planning, Meeting, Movement Is Medicine, Phone Call', 'Phone Call', 'Event Planning, Meeting, Movement Is Medicine', 'Continuation, PSH Work', 'Social Media and/or Youtube', 'Board Support', 'Movement Is Medicine, Phone Call, Meeting', 'Documentation', 'Care Network', 'Event Planning', 'Movement Is Medicine, Data Archiving, Email, Documentation', 'Social Media and/or Youtube, Videography, Graphic and/or Creatives Design', 'Movement Is Medicine, Meeting', 'Graphic and/or Creatives Design, Social Media and/or Youtube, Videography', 'Documentation, HealthyCuts, Recent Change', 'Meeting, Event Planning, Phone Call', 'Polls/Surveys, Tabling Event', 'Meeting, Movement Is Medicine, Phone Call', 'Brand Messaging Strategy, Newsletter / Announcements'
 ]
 
 # Flatten and clean the list
@@ -824,6 +824,8 @@ df['User'] = (
                 "arianna.williams" : "Arianna Williams",
                 "carlos.bautista" : "Carlos Bautista",
                 "christi.freeman" : "Christi Freeman",
+                "pierre.craney" : "Pierre Craney",
+                "wanda.henley" : "Wanda Henley",
                 "" : "",
             })
     )
@@ -1352,8 +1354,8 @@ html.Div(
             
             dash_table.DataTable(
                 id='applications-table',
-                data=data,
-                columns=columns,
+                data=data,  # type: ignore
+                columns=columns,  # type: ignore
                 page_size=10,
                 sort_action='native',
                 filter_action='native',
@@ -1378,7 +1380,7 @@ html.Div(
                     'whiteSpace': 'normal',
                     'height': 'auto',
                 },
-                style_cell_conditional=[
+                style_cell_conditional=[  # type: ignore
                     # make the index column narrow and centered
                     {'if': {'column_id': '#'},
                     'width': '20px', 'minWidth': '60px', 'maxWidth': '60px', 'textAlign': 'center'},
